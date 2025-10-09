@@ -1,11 +1,10 @@
 package whois
 
 import (
-	"encoding/json"
 	"fmt"
-	"io/ioutil"
-	"net/http"
 	"os"
+	"os/exec"
+	"strings"
 	"time"
 
 	"github.com/joho/godotenv"
@@ -17,7 +16,7 @@ func init() {
 
 	err := godotenv.Load()
 	if err != nil {
-		// fmt.Println("Error loading .env file")
+		fmt.Println("Error loading .env file")
 	}
 
 	apiKey = os.Getenv("WHOIS_API_KEY")
@@ -64,32 +63,54 @@ func checkDomainAge(createdDate string) int {
 	return daysSinceRegistration
 }
 
-// WHOIS API query function
+// WHOIS using local whois command
 func GetDomainAgeRiskPoint(domain string) (int, error) {
-	apiURL := fmt.Sprintf("https://www.whoisxmlapi.com/whoisserver/WhoisService?apiKey=%s&domainName=%s&outputFormat=JSON", apiKey, domain)
-	resp, err := http.Get(apiURL)
+	// Use local whois command instead of API
+	cmd := exec.Command("whois", domain)
+	output, err := cmd.Output()
 	if err != nil {
-		return 0, err
-	}
-	defer resp.Body.Close()
-
-	body, err := ioutil.ReadAll(resp.Body)
-	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("whois command failed for domain: %s", domain)
 	}
 
-	// Parse the response
-	var whoisResponse WhoisResponse
-	if err := json.Unmarshal(body, &whoisResponse); err != nil {
-		return 0, err
+	// Parse the whois output to find creation date
+	whoisText := string(output)
+	createdDate := parseWhoisCreationDate(whoisText)
+	if createdDate == "" {
+		return 0, fmt.Errorf("whois record missing or incomplete for domain: %s", domain)
 	}
 
 	// Check domain age
-	days := checkDomainAge(whoisResponse.WhoisRecord.CreatedDate)
-	fmt.Printf("Domain '%s' registration date: %s (registered %d days ago).\n", whoisResponse.WhoisRecord.DomainName, whoisResponse.WhoisRecord.CreatedDate, days)
+	days := checkDomainAge(createdDate)
+	fmt.Printf("Domain '%s' registration date: %s (registered %d days ago).\n", domain, createdDate, days)
 
 	if days < 30 {
 		return 5, nil
 	}
 	return 0, nil
+}
+
+// Parse creation date from whois text output
+func parseWhoisCreationDate(whoisText string) string {
+	lines := strings.Split(whoisText, "\n")
+	for _, line := range lines {
+		line = strings.TrimSpace(line)
+		// Look for various creation date patterns
+		if strings.HasPrefix(strings.ToLower(line), "creation date:") ||
+		   strings.HasPrefix(strings.ToLower(line), "created on:") ||
+		   strings.HasPrefix(strings.ToLower(line), "created:") {
+			// Extract the date part - handle multiple colons in the date
+			lowerLine := strings.ToLower(line)
+			if strings.Contains(lowerLine, "creation date:") {
+				idx := strings.Index(lowerLine, "creation date:")
+				return strings.TrimSpace(line[idx+len("creation date:"):])
+			} else if strings.Contains(lowerLine, "created on:") {
+				idx := strings.Index(lowerLine, "created on:")
+				return strings.TrimSpace(line[idx+len("created on:"):])
+			} else if strings.Contains(lowerLine, "created:") {
+				idx := strings.Index(lowerLine, "created:")
+				return strings.TrimSpace(line[idx+len("created:"):])
+			}
+		}
+	}
+	return ""
 }
