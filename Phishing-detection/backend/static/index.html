@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FortiDetect - Phishing Analyzer</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>FortiDetect - Phishing Analyzer</h1>
+
+    <section class="panel">
+      <label for="apikey">API Key</label>
+      <input id="apikey" type="password" placeholder="Enter your API key" />
+
+      <label for="url">URL to analyze</label>
+      <input id="url" type="text" placeholder="https://example.com" />
+
+      <button id="analyze">Analyze</button>
+    </section>
+
+    <section class="panel">
+      <h2>Result</h2>
+      <pre id="output">No result yet.</pre>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

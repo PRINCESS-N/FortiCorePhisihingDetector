@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/joho/godotenv"
 )
@@ -13,6 +14,7 @@ import (
 type Client struct {
 	BaseURL      string
 	ServiceToken string
+	APIKey       string
 	httpClient   *http.Client
 }
 
@@ -29,7 +31,8 @@ func New() *Client {
 	return &Client{
 		BaseURL:      base,
 		ServiceToken: os.Getenv("SERVICE_TOKEN"),
-		httpClient:   &http.Client{},
+		APIKey:       os.Getenv("CLIENT_API_KEY"),
+		httpClient:   &http.Client{Timeout: 25 * time.Second},
 	}
 }
 
@@ -40,10 +43,14 @@ func (c *Client) doJSON(path string, reqBody interface{}, out interface{}) error
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	if c.ServiceToken == "" {
-		return fmt.Errorf("SERVICE_TOKEN is not set")
+	// Prefer X-Api-Key if present; fall back to Bearer for admin/internal calls
+	if c.APIKey != "" {
+		req.Header.Set("X-Api-Key", c.APIKey)
+	} else if c.ServiceToken != "" {
+		req.Header.Set("Authorization", "Bearer "+c.ServiceToken)
+	} else {
+		return fmt.Errorf("no client credentials set: set CLIENT_API_KEY or SERVICE_TOKEN")
 	}
-	req.Header.Set("Authorization", "Bearer "+c.ServiceToken)
 	res, err := c.httpClient.Do(req)
 	if err != nil {
 		return err
