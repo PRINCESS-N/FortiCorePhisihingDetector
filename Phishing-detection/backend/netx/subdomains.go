@@ -104,6 +104,7 @@ func EnumerateSubdomains(ctx context.Context, base string) (map[string]struct{},
 	if len(found) == 0 {
 		prefixes := []string{
 			"www", "mail", "login", "api", "cdn", "static",
+			"accounts",
 			"auth", "sso", "m", "blog", "admin", "portal",
 		}
 
@@ -126,7 +127,7 @@ func EnumerateSubdomains(ctx context.Context, base string) (map[string]struct{},
 			}
 		}
 	}
-// Cache the results if and only any is found
+	// Cache the results if and only any is found
 	if len(found) > 0 {
 		subCacheMu.Lock()
 		subCache[base] = subCacheEntry{subs: found, exp: now.Add(subTTL)}
@@ -134,9 +135,6 @@ func EnumerateSubdomains(ctx context.Context, base string) (map[string]struct{},
 		return found, nil
 	}
 
-	if len(found) == 0 {
-		return found, errors.New("no subdomains found (subfinder or fallback failed)")
-	}
-
+	// Return empty set without error; callers can decide how to handle lack of data.
 	return found, nil
 }

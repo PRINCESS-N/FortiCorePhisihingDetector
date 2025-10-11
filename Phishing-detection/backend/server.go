@@ -2,6 +2,7 @@ package backend
 
 import (
     "encoding/json"
+    "path/filepath"
     "log"
     "net/http"
     "os"
@@ -249,9 +250,32 @@ func (s *server) routes() http.Handler {
     mux.HandleFunc("/api/abuseip", s.withRateLimit(s.auth(s.handleAbuseIP)))
     mux.HandleFunc("/api/whois", s.withRateLimit(s.auth(s.handleWhois)))
 
-    // Static web UI if present under backend/static
-    fs := http.FileServer(http.Dir("backend/static"))
-    mux.Handle("/", fs)
+    // Static web UI: prefer ./backend/static (dev), else ./static (container)
+    staticDir := "backend/static"
+    if info, err := os.Stat(staticDir); err != nil || !info.IsDir() {
+        if err != nil {
+            log.Printf("Static check for %s failed: %v", staticDir, err)
+        } else {
+            log.Printf("Static path %s is not a directory", staticDir)
+        }
+        if info2, err2 := os.Stat("static"); err2 == nil && info2.IsDir() {
+            staticDir = "static"
+        }
+    }
+    log.Printf("Static directory resolved to: %s", staticDir)
+    fs := http.FileServer(http.Dir(staticDir))
+    mux.HandleFunc("/__staticcheck", func(w http.ResponseWriter, r *http.Request) {
+        type resp struct{ Dir string `json:"dir"`; Index bool `json:"index_exists"` }
+        _, err := os.Stat(filepath.Join(staticDir, "index.html"))
+        writeJSON(w, http.StatusOK, resp{Dir: staticDir, Index: err == nil})
+    })
+    mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+        if r.URL.Path == "/" {
+            http.ServeFile(w, r, filepath.Join(staticDir, "index.html"))
+            return
+        }
+        fs.ServeHTTP(w, r)
+    })
     return s.withCORS(mux)
 }
 

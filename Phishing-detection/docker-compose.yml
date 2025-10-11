@@ -1,19 +1,16 @@
-version: "3.9"
 services:
   backend:
+    platform: "linux/amd64"
     build: .
     image: fortidetect-backend:latest
     ports:
       - "8080:8080"
+    env_file:
+      - .env
     environment:
-      BACKEND_ADDR: ":8080"
-      # Comma-separated list of client keys
-      API_KEYS: "demo-key-123"
-      # Provider secrets (set real values in your .env file or deployment platform)
-      VIRUSTOTAL_API_KEY: ""
-      IPQS_API_KEY: ""
-      GOOGLE_SAFEBROWSING_API_KEY: ""
-    # Use env_file for local development (uncomment and create .env from .env.example)
-    # env_file:
-    #   - .env
+      HOME: /home/nonroot
+      SUBFINDER_PATH: /app/subfinder
+      SUBFINDER_TIMEOUT: 45s
+    volumes:
+      - ~/.config/subfinder:/home/nonroot/.config/subfinder:ro
     restart: unless-stopped

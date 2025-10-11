@@ -11,20 +11,66 @@
     <h1>FortiDetect - Phishing Analyzer</h1>
 
     <section class="panel">
+      <label for="url">URL to analyze</label>
+      <input id="url" type="text" placeholder="https://example.com" />
+
       <label for="apikey">API Key</label>
       <input id="apikey" type="password" placeholder="Enter your API key" />
 
-      <label for="url">URL to analyze</label>
-      <input id="url" type="text" placeholder="https://example.com" />
+      <div class="row">
+        <label class="checkbox"><input id="verbose" type="checkbox" /> Verbose mode</label>
+      </div>
 
       <button id="analyze">Analyze</button>
     </section>
 
     <section class="panel">
       <h2>Result</h2>
-      <pre id="output">No result yet.</pre>
+      <div id="result" class="result">
+        <div class="grid">
+          <div class="card">
+            <div class="card-title">Summary</div>
+            <div id="summary"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Meta</div>
+            <div id="meta"></div>
+          </div>
+        </div>
+
+        <div id="verbose-block" class="verbose hidden">
+          <div class="grid">
+            <div class="card">
+              <div class="card-title">Redirect Chain</div>
+              <ol id="chain"></ol>
+            </div>
+            <div class="card">
+              <div class="card-title">TLS / Certificate</div>
+              <div id="tls"></div>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="card">
+              <div class="card-title">Content Heuristics</div>
+              <div id="content"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Reputation & Allowlist</div>
+              <div id="reputation"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Debug Traces</div>
+            <pre id="debug">No debug info.</pre>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
+
+  <div id="toast" class="toast hidden">✓ Copied</div>
 
   <script src="/app.js"></script>
 </body>

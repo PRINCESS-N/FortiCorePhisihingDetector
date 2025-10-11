@@ -1,0 +1,24 @@
+# Environment and secrets
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor/IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# Logs
+*.log
+
+# Build artifacts
+bin/
+dist/
+build/
+coverage/
+
+# Node (if any UI tooling added later)
+node_modules/
