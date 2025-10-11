@@ -16,7 +16,7 @@ func init() {
 
 	err := godotenv.Load()
 	if err != nil {
-		fmt.Println("Error loading .env file")
+		// fmt.Println("Error loading .env file")
 	}
 
 	apiKey = os.Getenv("WHOIS_API_KEY")

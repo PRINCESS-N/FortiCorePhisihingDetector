@@ -7,7 +7,6 @@ import (
     "net/url"
     "os"
     backendclient "phishingTool/backend/client"
-    "phishingTool/fishAnimation"
     "phishingTool/possiblePhishing"
     "phishingTool/FortiCoreAnimation"
     "regexp"
@@ -162,7 +161,7 @@ func main() {
     _ = os.Getenv("SERVICE_TOKEN")
 
 	FortiCoreAnimation.PrintAnimation()
-	fishAnimation.AnimateFish()
+
 	urlPtr := flag.String("u", "", "URL to check")
 	suspectUrls := flag.Bool("s", false, "Check for possible phishings, suspect URLs")
 	flag.Parse()
@@ -180,7 +179,7 @@ func main() {
         }
     }
     cleanedURL := cleanURL(rawInput)
-    fmt.Println("Checking URL:", obfuscateDots(cleanedURL))
+    fmt.Println("Checking URL:", obfuscateDots(cleanedURL),"\n")
 
     if *suspectUrls {
 		possiblePhishing.CheckPhishing(cleanedURL)
@@ -261,7 +260,7 @@ func main() {
     // Prefer backend analysis for balanced scoring; fallback to local heuristic on error
     if analysis, err := client.Analyze(fullURL); err == nil {
         lbl := riskLabel(analysis.RiskScore)
-        fmt.Printf("Risk Score: %.2f, Confidence: %.2f\n", analysis.RiskScore, analysis.Confidence)
+        fmt.Printf("Risk Score: %.0f%%, Confidence: %.0f%%\n", analysis.RiskScore*100, analysis.Confidence)
         fmt.Println("Level:", lbl)
         reason := buildReason(analysis.Details)
         if reason != "" { fmt.Println("Reason:", reason) }

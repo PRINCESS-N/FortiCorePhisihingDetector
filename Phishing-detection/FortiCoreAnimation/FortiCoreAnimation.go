@@ -13,11 +13,11 @@ func clearScreen() {
 	case "windows":
 		cmd := exec.Command("cmd", "/c", "cls")
 		cmd.Stdout = os.Stdout
-		cmd.Run()
+		_ = cmd.Run()
 	default:
 		cmd := exec.Command("clear")
 		cmd.Stdout = os.Stdout
-		cmd.Run()
+		_ = cmd.Run()
 	}
 }
 
@@ -30,39 +30,32 @@ func animateText(text string, delay time.Duration) {
 }
 
 func PrintAnimation() {
-
 	clearScreen()
 
-	titles := []string{
-		"FortiCore Cyber Threat Intelligence Team - B345t5",
-	}
+	// ANSI color codes
+	red := "\033[31m"
+	reset := "\033[0m"
 
-	for _, title := range titles {
-		animateText(title, 100*time.Millisecond)
-		time.Sleep(500 * time.Millisecond)
-		clearScreen()
-	}
+	title := fmt.Sprintf("FortiCore Cyber Threat Intelligence Team - B345t5")
+	animateText(title, 100*time.Millisecond)
+	time.Sleep(500 * time.Millisecond)
+	clearScreen()
 
-	fmt.Println("FortiCore Cyber Threat Intelligence Team - B345t5")
+	// Print again after animation
+	fmt.Println(title)
 	fmt.Println()
 
-	fmt.Println(`@@@@@@@@@@@#+-:..+@@@@@@@@@@@@@@@@
-@@@@@@@+.     =@@@@@@@@@@@@@@@@@@@
-@@@@@:      .@@@@@@@@@#@@@%@@@@@@@
-@@@%.      .@@@@@@@@@@=  =@@@@@@@@
-@@:#       #@@@@@@@@%=-...:%@@@@@@
-@:.%.     .@@@@@@@@@@@@=#@@@@@@@@@
-*  ..      #@@@@@@@@@@@@@@@@@@@@@@
--   ..     .==---=*@@@@@@@@@@@*#@@
-*                  ..*@@@@@@@*.*@@
--=              :+#@@*%@@@@#.  #@@
-* .           .. :*%@@%%+.    .@@@
-@-                            %@@@
-@@:                         .#@@@@
-@@@*.                      .@@@@@@
-@@@@@=.           .--=--=+%@@@@@@@
-@@@@@@@%:.  .:.       .=@@@@@@@@@@
-@@@@@@@@@@@%#*+*#**%@@@@@@@@@@@@@@`)
+	// Banner art (keep it neutral-colored)
+	banner := red +`
+███████╗ ██████╗ ██████╗ ████████╗██╗ ██████╗ ██████╗ ██████╗ ███████╗
+██╔════╝██╔═══██╗██╔══██╗╚══██╔══╝██║██╔════╝██╔═══██╗██╔══██╗██╔════╝
+█████╗  ██║   ██║██████╔╝   ██║   ██║██║     ██║   ██║██████╔╝█████╗  
+██╔══╝  ██║   ██║██╔══██╗   ██║   ██║██║     ██║   ██║██╔══██╗██╔══╝  
+██║     ╚██████╔╝██║  ██║   ██║   ██║╚██████╗╚██████╔╝██║  ██║███████╗
+╚═╝      ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝
+`+reset
+
+	fmt.Println(banner)
 	fmt.Println("Let's go fishing...")
 	fmt.Println()
 }

@@ -113,7 +113,7 @@ func (c *Client) Whois(domain string) (int, error) {
 // Analyze calls the backend scoring endpoint
 type AnalysisResult struct {
     RiskScore  float64                `json:"risk_score"`
-    Confidence float64                `json:"confidence"`
+    Confidence float64               `json:"confidence"`
     Details    map[string]interface{} `json:"details"`
     Chain      []string               `json:"redirect_chain"`
     FinalURL   string                 `json:"final_url"`

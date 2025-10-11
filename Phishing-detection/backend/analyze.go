@@ -140,6 +140,7 @@ func (s *server) analyzeURL(raw string, cfg Config) (AnalysisResult, error) {
 	details["debug_host"] = host
 	details["debug_base_domain"] = baseDomain
 	details["debug_is_subdomain"] = host != baseDomain
+	
 	if host != baseDomain {
 		// Step 1: WHOIS the root domain first
 		_, whoisErr := whois.GetDomainAgeRiskPoint(baseDomain)
@@ -150,6 +151,7 @@ func (s *server) analyzeURL(raw string, cfg Config) (AnalysisResult, error) {
 			details["critical_due_to_whois_root_failure"] = true
 		} else {
 			// Step 2: WHOIS succeeded, now check subdomain with subfinder
+			
 			details["whois_succeeded"] = true
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 			subs, err := netx.EnumerateSubdomains(ctx, baseDomain)
@@ -257,7 +259,7 @@ func (s *server) analyzeURL(raw string, cfg Config) (AnalysisResult, error) {
 		overallRisk = 1
 	}
 
-	confidence := 0.6
+	confidence := 0.6  
 	if tlsValid { confidence += 0.1 }
 	if charScore != 1.0 { confidence += 0.1 }
 
@@ -266,7 +268,7 @@ func (s *server) analyzeURL(raw string, cfg Config) (AnalysisResult, error) {
 		if initialHTTP {
 			details["critical_due_to_http_on_allowlisted"] = true
 			overallRisk = 0.95
-			confidence = 0.9
+			confidence = 0.9 
 		}
 	}
 
@@ -281,20 +283,20 @@ func (s *server) analyzeURL(raw string, cfg Config) (AnalysisResult, error) {
 		} else if subdomainVerified {
 			// Subdomain verified by subfinder -> Very Safe
 			overallRisk = 0.02
-			confidence = 0.95
+			confidence = 0.95 
 			details["subdomain_policy"] = "verified_safe"
 		} else if details["critical_due_to_whois_root_failure"] == true {
 			// WHOIS root domain failed -> Critical
 			overallRisk = 0.95
-			confidence = 0.9
+			confidence = 0.9 
 		} else if details["critical_due_to_subfinder_failure"] == true {
 			// Subfinder failed -> Critical
 			overallRisk = 0.95
-			confidence = 0.9
+			confidence = 0.9 
 		} else if details["critical_due_to_subdomain_not_found"] == true || subdomainUnverified {
 			// Subdomain not found in subfinder -> Critical (only if not allowlisted)
 			overallRisk = 0.95
-			confidence = 0.9
+			confidence = 0.9 
 		}
 	}
 
@@ -305,7 +307,7 @@ func (s *server) analyzeURL(raw string, cfg Config) (AnalysisResult, error) {
 
 	return AnalysisResult{
 		RiskScore:  overallRisk,
-		Confidence: math.Min(confidence, 0.95),
+		Confidence: math.Min(confidence, 0.95 ),
 		Details:    details,
 		Chain:      chain,
 		FinalURL:   finalNorm.URL.String(),
