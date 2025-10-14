@@ -1,6 +1,5 @@
 services:
   backend:
-    platform: "linux/amd64"
     build: .
     image: fortidetect-backend:latest
     ports:
@@ -8,7 +7,6 @@ services:
     env_file:
       - .env
     environment:
-      HOME: /home/nonroot
       SUBFINDER_PATH: /app/subfinder
       SUBFINDER_TIMEOUT: 45s
     volumes:
