@@ -1,7 +1,6 @@
 services:
   backend:
-    build: .
-    image: fortidetect-backend:latest
+    image: ghcr.io/princess-n/forticorephisihingdetector:latest
     ports:
       - "8080:8080"
     env_file:
@@ -10,5 +9,5 @@ services:
       SUBFINDER_PATH: /app/subfinder
       SUBFINDER_TIMEOUT: 45s
     volumes:
-      - ~/.config/subfinder:/home/nonroot/.config/subfinder:ro
+      - /home/ubuntu/.config/subfinder:/home/nonroot/.config/subfinder:ro
     restart: unless-stopped
